@@ -2,13 +2,6 @@ import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
 import { format, parseISO, isSameDay } from 'date-fns';
 
-// 添加Chrome API类型声明
-declare global {
-  interface Window {
-    chrome: typeof chrome;
-  }
-}
-
 export type Todo = {
   id: string;
   title: string;
@@ -39,7 +32,7 @@ export const useTodoStore = create<TodoStore>((set, get) => ({
     try {
       if (typeof chrome !== 'undefined' && chrome.storage) {
         chrome.storage.local.get(['todos'], (result) => {
-          if (result.todos) {
+          if (typeof result.todos === 'string' && result.todos) {
             set({ todos: JSON.parse(result.todos) });
           }
         });
@@ -104,4 +97,4 @@ export const useTodoStore = create<TodoStore>((set, get) => ({
   getTodoById: (id) => {
     return get().todos.find((todo) => todo.id === id);
   },
-})); 
+}));

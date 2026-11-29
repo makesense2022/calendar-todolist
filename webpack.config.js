@@ -53,7 +53,6 @@ module.exports = {
       patterns: [
         { from: 'public/manifest.json', to: 'manifest.json' },
         { from: 'public/icons', to: 'icons' },
-        { from: 'public/background.js', to: 'background.js' },
         { from: 'public/index.html', to: 'index.html' },
         { from: 'public/index.js', to: 'index.js' },
       ],
@@ -62,4 +61,4 @@ module.exports = {
       filename: 'tailwind-output.css',
     }),
   ],
-}; 
+};

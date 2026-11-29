@@ -65,7 +65,7 @@ function PopupApp() {
     const rows = Math.ceil((daysInMonth + firstDayOfWeek) / 7);
     
     // 生成日历单元格
-    const cells = [];
+    const cells: React.ReactNode[] = [];
     let day = 1;
     
     // 渲染星期标题
@@ -81,7 +81,7 @@ function PopupApp() {
 
     // 渲染日期
     for (let i = 0; i < rows; i++) {
-      const rowCells = [];
+      const rowCells: React.ReactNode[] = [];
       for (let j = 0; j < 7; j++) {
         if ((i === 0 && j < firstDayOfWeek) || day > daysInMonth) {
           // 空白单元格
@@ -328,9 +328,3 @@ if (container) {
   const root = createRoot(container);
   root.render(<PopupApp />);
 }
-
-// 动态加载CSS
-const link = document.createElement('link');
-link.rel = 'stylesheet';
-link.href = 'tailwind-output.css';
-document.head.appendChild(link); 
