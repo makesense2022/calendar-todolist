@@ -11,11 +11,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "build:extension": "webpack --config webpack.config.js",
-    "watch:extension": "webpack --config webpack.config.js --watch",
+    "build:extension": "cross-env BUILD_EXTENSION=true webpack --config webpack.config.js",
+    "watch:extension": "cross-env BUILD_EXTENSION=true webpack --config webpack.config.js --watch",
     "clean": "rm -rf node_modules .next package-lock.json yarn.lock pnpm-lock.yaml dist",
     "vercel-build": "next build",
-    "build:static": "next build"
+    "build:static": "cross-env BUILD_EXTENSION=true next build"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -40,6 +40,7 @@
     "@types/react-dom": "^18",
     "@types/uuid": "^10.0.0",
     "autoprefixer": "^10.0.1",
+    "cross-env": "^7.0.3",
     "eslint": "^8",
     "eslint-config-next": "14.0.3",
     "postcss": "^8",
