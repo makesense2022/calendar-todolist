@@ -9,7 +9,7 @@ import {
   isToday,
   isSameMonth
 } from 'date-fns';
-import { zhCN } from 'date-fns/locale';
+import { useCalendarLanguage } from '@/lib/i18n';
 import { useDateStore } from '@/store/useDateStore';
 import { useTodoStore } from '@/store/useTodoStore';
 
@@ -25,6 +25,7 @@ interface DayProps {
 }
 
 const Day: React.FC<DayProps> = ({ date, isCurrentMonth, todos, onClick }) => {
+  const { strings } = useCalendarLanguage();
   const isCurrentDay = isToday(date);
   
   return (
@@ -64,13 +65,13 @@ const Day: React.FC<DayProps> = ({ date, isCurrentMonth, todos, onClick }) => {
           ))}
           {todos.length > 3 && (
             <div className="text-xs bg-blue-50 text-blue-700 rounded-md px-2 py-1 mt-1 text-center">
-              +{todos.length - 3} 更多
+              {strings.moreTasks(todos.length - 3)}
             </div>
           )}
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center h-3/4 text-gray-300 text-xs">
-          <span className="hover:text-blue-400 transition-colors">点击添加</span>
+          <span className="hover:text-blue-400 transition-colors">{strings.addTask}</span>
         </div>
       )}
     </div>
@@ -78,6 +79,7 @@ const Day: React.FC<DayProps> = ({ date, isCurrentMonth, todos, onClick }) => {
 };
 
 const MonthView: React.FC<MonthViewProps> = ({ onDayClick }) => {
+  const { strings } = useCalendarLanguage();
   const { currentDate } = useDateStore();
   const { todos } = useTodoStore();
   
@@ -93,11 +95,6 @@ const MonthView: React.FC<MonthViewProps> = ({ onDayClick }) => {
     // 获取日历中的所有日期
     return eachDayOfInterval({ start: calendarStart, end: calendarEnd });
   }, [currentDate]);
-  
-  const weekdays = useMemo(() => {
-    // 直接指定星期顺序为周一到周日
-    return ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-  }, []);
   
   // 按日期分组待办事项
   const todosByDate = useMemo(() => {
@@ -117,7 +114,7 @@ const MonthView: React.FC<MonthViewProps> = ({ onDayClick }) => {
   return (
     <div className="h-full flex flex-col">
       <div className="grid grid-cols-7 gap-0 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-medium rounded-t-lg overflow-hidden">
-        {weekdays.map((day, index) => (
+        {strings.weekdays.map((day, index) => (
           <div key={index} className="py-3 text-center">
             {day}
           </div>

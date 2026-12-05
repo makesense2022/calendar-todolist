@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { format } from 'date-fns';
-import { zhCN } from 'date-fns/locale';
+import { useCalendarLanguage } from '@/lib/i18n';
 import { useDateStore } from '@/store/useDateStore';
 import { useTodoStore } from '@/store/useTodoStore';
 import { FiClock, FiCalendar, FiAlignLeft } from 'react-icons/fi';
@@ -52,6 +52,7 @@ const HourRow: React.FC<{ hour: number, todos: any[] }> = ({ hour, todos }) => {
 };
 
 const DayView: React.FC<DayViewProps> = ({ onDayClick }) => {
+  const { strings, dateLocale } = useCalendarLanguage();
   const { currentDate } = useDateStore();
   const { todos } = useTodoStore();
   
@@ -72,9 +73,9 @@ const DayView: React.FC<DayViewProps> = ({ onDayClick }) => {
       <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-t-lg">
         <h2 className="text-xl font-semibold text-center flex items-center justify-center" onClick={() => onDayClick(currentDate)}>
           <FiCalendar className="mr-2" />
-          {format(currentDate, 'yyyy年MM月dd日', { locale: zhCN })}
+          {format(currentDate, strings.dayPattern, { locale: dateLocale })}
           <span className="ml-2 text-sm opacity-80">
-            {format(currentDate, 'EEEE', { locale: zhCN })}
+            {format(currentDate, 'EEEE', { locale: dateLocale })}
           </span>
         </h2>
       </div>
@@ -83,7 +84,7 @@ const DayView: React.FC<DayViewProps> = ({ onDayClick }) => {
         <div className="p-3 border-b border-gray-200 bg-gray-50">
           <h3 className="text-sm font-medium text-gray-700 mb-2 flex items-center">
             <FiAlignLeft className="mr-2" />
-            未安排时间的任务
+            {strings.unscheduled}
           </h3>
           <div className="space-y-2">
             {unscheduledTodos.map(todo => (
