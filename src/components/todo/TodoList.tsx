@@ -2,12 +2,14 @@ import React, { useMemo } from 'react';
 import { format, isToday, parseISO, isAfter, isBefore, isSameDay } from 'date-fns';
 import { FiCheck, FiCircle, FiCalendar, FiClock, FiList } from 'react-icons/fi';
 import { useTodoStore } from '@/store/useTodoStore';
+import { useCalendarLanguage } from '@/lib/i18n';
 
 interface TodoListProps {
   onTodoClick: (todoId: string) => void;
 }
 
 const TodoList: React.FC<TodoListProps> = ({ onTodoClick }) => {
+  const { strings } = useCalendarLanguage();
   const { todos, toggleTodoCompletion } = useTodoStore();
 
   const { todayTodos, upcomingTodos, pastTodos } = useMemo(() => {
@@ -81,6 +83,7 @@ const TodoList: React.FC<TodoListProps> = ({ onTodoClick }) => {
         <div className="flex items-center space-x-3 flex-1">
           <button
             onClick={(e) => handleToggleComplete(e, todo.id)}
+            aria-label={todo.completed ? strings.markPending : strings.markDone}
             className={`p-1 rounded-full transition-all duration-200 ${
               todo.completed ? 'bg-green-100' : 'hover:bg-gray-100'
             }`}
@@ -119,7 +122,7 @@ const TodoList: React.FC<TodoListProps> = ({ onTodoClick }) => {
       <div className="py-3 px-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-medium rounded-t-lg">
         <h2 className="text-lg font-semibold flex items-center">
           <FiList className="mr-2" />
-          任务列表
+          {strings.tasks}
         </h2>
       </div>
       
@@ -127,14 +130,14 @@ const TodoList: React.FC<TodoListProps> = ({ onTodoClick }) => {
         {todos.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-gray-500">
             <FiList size={48} className="mb-4 text-gray-300" />
-            <p>没有任务，请创建新任务</p>
+            <p>{strings.noTasks}</p>
           </div>
         ) : (
           <>
             {todayTodos.length > 0 && (
               <div className="mb-6">
                 <h3 className="text-sm font-medium text-white mb-3 px-3 py-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-md">
-                  今天
+                  {strings.today}
                 </h3>
                 <div className="space-y-1">
                   {todayTodos.map(renderTodoItem)}
@@ -145,7 +148,7 @@ const TodoList: React.FC<TodoListProps> = ({ onTodoClick }) => {
             {upcomingTodos.length > 0 && (
               <div className="mb-6">
                 <h3 className="text-sm font-medium text-white mb-3 px-3 py-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-md">
-                  即将到来
+                  {strings.upcoming}
                 </h3>
                 <div className="space-y-1">
                   {upcomingTodos.map(renderTodoItem)}
@@ -156,7 +159,7 @@ const TodoList: React.FC<TodoListProps> = ({ onTodoClick }) => {
             {pastTodos.length > 0 && (
               <div>
                 <h3 className="text-sm font-medium text-white mb-3 px-3 py-1 bg-gradient-to-r from-gray-500 to-gray-600 rounded-md">
-                  历史任务
+                  {strings.past}
                 </h3>
                 <div className="space-y-1">
                   {pastTodos.map(renderTodoItem)}

@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import DatePicker from 'react-datepicker';
 import { Todo, Priority, RepeatType } from '@/types/todo';
 import { useTodoStore } from '@/store/useTodoStore';
+import { useCalendarLanguage } from '@/lib/i18n';
 import { FiX, FiTrash, FiCalendar, FiClock, FiRepeat, FiFlag, FiFileText } from 'react-icons/fi';
 
 interface TodoFormProps {
@@ -15,6 +16,7 @@ interface TodoFormProps {
 type FormData = Omit<Todo, 'id' | 'createdAt' | 'updatedAt'>;
 
 const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose }) => {
+  const { strings, dateLocale } = useCalendarLanguage();
   const { addTodo, updateTodo, deleteTodo } = useTodoStore();
   const [selectedDate, setSelectedDate] = useState<Date>(initialDate || new Date());
   
@@ -58,11 +60,12 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
           <div className="bg-white">
             <div className="px-4 py-4 border-b border-gray-200 flex justify-between items-center">
               <h3 className="text-xl font-semibold text-gray-900">
-                {todoToEdit ? '编辑任务' : '新建任务'}
+                {todoToEdit ? strings.editTask : strings.newTask}
               </h3>
               <button
                 className="text-gray-400 hover:text-gray-500 focus:outline-none"
                 onClick={onClose}
+                aria-label={strings.close}
               >
                 <FiX size={20} />
               </button>
@@ -70,25 +73,26 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
             
             <form onSubmit={handleSubmit(onSubmit)} className="px-4 py-5 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  标题 <span className="text-red-500">*</span>
+                <label htmlFor="todo-title" className="block text-sm font-medium text-gray-700">
+                  {strings.taskTitle} <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="todo-title"
                   type="text"
                   className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border"
-                  placeholder="请输入任务标题"
-                  {...register('title', { required: '请输入任务标题' })}
+                  placeholder={strings.enterTitle}
+                  {...register('title', { required: true })}
                 />
                 {errors.title && (
-                  <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>
+                  <p className="mt-1 text-sm text-red-600">{strings.enterTitle}</p>
                 )}
               </div>
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 flex items-center">
+                  <label id="todo-date-label" className="block text-sm font-medium text-gray-700 flex items-center">
                     <FiCalendar className="mr-1" size={16} />
-                    日期 <span className="text-red-500 ml-1">*</span>
+                    {strings.date} <span className="text-red-500 ml-1">*</span>
                   </label>
                   <div className="mt-1">
                     <Controller
@@ -103,7 +107,9 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
                               field.onChange(format(date, 'yyyy-MM-dd'));
                             }
                           }}
-                          dateFormat="yyyy/MM/dd"
+                          dateFormat={strings.pickerPattern}
+                          locale={dateLocale}
+                          ariaLabelledBy="todo-date-label"
                           className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border"
                         />
                       )}
@@ -114,7 +120,7 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
                 <div>
                   <label className="block text-sm font-medium text-gray-700 flex items-center">
                     <FiClock className="mr-1" size={16} />
-                    时间
+                    {strings.time}
                   </label>
                   <input
                     type="time"
@@ -127,7 +133,7 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
               <div>
                 <label className="block text-sm font-medium text-gray-700 flex items-center">
                   <FiFlag className="mr-1" size={16} />
-                  优先级
+                  {strings.priority}
                 </label>
                 <div className="mt-2 flex space-x-3">
                   <label className="flex items-center p-2 border border-gray-200 rounded-md flex-1 justify-center">
@@ -138,7 +144,7 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
                       {...register('priority')}
                     />
                     <span className="w-3 h-3 rounded-full bg-green-500 mr-1"></span>
-                    <span className="text-sm">低</span>
+                    <span className="text-sm">{strings.low}</span>
                   </label>
                   <label className="flex items-center p-2 border border-gray-200 rounded-md flex-1 justify-center">
                     <input
@@ -148,7 +154,7 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
                       {...register('priority')}
                     />
                     <span className="w-3 h-3 rounded-full bg-yellow-500 mr-1"></span>
-                    <span className="text-sm">中</span>
+                    <span className="text-sm">{strings.medium}</span>
                   </label>
                   <label className="flex items-center p-2 border border-gray-200 rounded-md flex-1 justify-center">
                     <input
@@ -158,7 +164,7 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
                       {...register('priority')}
                     />
                     <span className="w-3 h-3 rounded-full bg-red-500 mr-1"></span>
-                    <span className="text-sm">高</span>
+                    <span className="text-sm">{strings.high}</span>
                   </label>
                 </div>
               </div>
@@ -166,28 +172,28 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
               <div>
                 <label className="block text-sm font-medium text-gray-700 flex items-center">
                   <FiRepeat className="mr-1" size={16} />
-                  重复
+                  {strings.repeat}
                 </label>
                 <select
                   className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border"
                   {...register('repeat')}
                 >
-                  <option value="none">不重复</option>
-                  <option value="daily">每天</option>
-                  <option value="weekly">每周</option>
-                  <option value="monthly">每月</option>
+                  <option value="none">{strings.noRepeat}</option>
+                  <option value="daily">{strings.daily}</option>
+                  <option value="weekly">{strings.weekly}</option>
+                  <option value="monthly">{strings.monthly}</option>
                 </select>
               </div>
               
               <div>
                 <label className="block text-sm font-medium text-gray-700 flex items-center">
                   <FiFileText className="mr-1" size={16} />
-                  备注
+                  {strings.notes}
                 </label>
                 <textarea
                   rows={3}
                   className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border resize-none"
-                  placeholder="添加备注..."
+                  placeholder={strings.addNotes}
                   {...register('note')}
                 ></textarea>
               </div>
@@ -200,7 +206,7 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
                     className="inline-flex justify-center rounded-md border border-transparent bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 focus:outline-none"
                   >
                     <FiTrash className="mr-2 h-5 w-5" />
-                    删除
+                    {strings.delete}
                   </button>
                 ) : (
                   <div></div>
@@ -212,13 +218,13 @@ const TodoForm: React.FC<TodoFormProps> = ({ initialDate, todoToEdit, onClose })
                     className="inline-flex justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none"
                     onClick={onClose}
                   >
-                    取消
+                    {strings.cancel}
                   </button>
                   <button
                     type="submit"
                     className="inline-flex justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none"
                   >
-                    {todoToEdit ? '保存' : '创建'}
+                    {todoToEdit ? strings.save : strings.create}
                   </button>
                 </div>
               </div>

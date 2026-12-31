@@ -8,7 +8,7 @@ import {
   isSameMonth,
   parseISO
 } from 'date-fns';
-import { zhCN } from 'date-fns/locale';
+import { useCalendarLanguage } from '@/lib/i18n';
 import { useDateStore } from '@/store/useDateStore';
 import { useTodoStore } from '@/store/useTodoStore';
 
@@ -56,6 +56,7 @@ const HourCell: React.FC<{ hour: number, date: Date, todos: any[] }> = ({ hour, 
 };
 
 const Day: React.FC<DayProps> = ({ date, todos, onClick }) => {
+  const { dateLocale } = useCalendarLanguage();
   const isCurrentDay = isToday(date);
   // 确保小时从0开始到23
   const hours = Array.from({ length: 24 }, (_, i) => i);
@@ -70,7 +71,7 @@ const Day: React.FC<DayProps> = ({ date, todos, onClick }) => {
         }`}
         onClick={() => onClick(date)}
       >
-        {format(date, 'E', { locale: zhCN })}
+        {format(date, 'E', { locale: dateLocale })}
         <div className="text-xs">
           {format(date, 'MM/dd')}
         </div>
